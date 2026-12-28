@@ -1,15 +1,62 @@
 import { useCallback, useEffect, useState } from 'react'
-import { apiRequest, clearSession, getSession, resetDemoData, saveSession } from './api.js'
+import { apiRequest, clearSession, getSession, loadStore, resetDemoData, saveSession } from './api.js'
 import AccountingTab from './components/AccountingTab.jsx'
+import AuditLogsPage from './components/AuditLogsPage.jsx'
+import DashboardPage from './components/DashboardPage.jsx'
+import DebtsPage from './components/DebtsPage.jsx'
+import ExpensesPage from './components/ExpensesPage.jsx'
 import InferenceLabTab from './components/InferenceLabTab.jsx'
+import ModulesPage from './components/ModulesPage.jsx'
+import PermissionsPage from './components/PermissionsPage.jsx'
 import ProductsTab from './components/ProductsTab.jsx'
+import RolesPage from './components/RolesPage.jsx'
 import RulesTab from './components/RulesTab.jsx'
+import SuppliersPage from './components/SuppliersPage.jsx'
+import UsersPage from './components/UsersPage.jsx'
+
+const NAV_GROUPS = [
+  {
+    title: 'DASHBOARD',
+    items: [
+      { id: 'dashboard', label: 'Dashboard', icon: './assets/nav-dashboard.svg', iconBg: '#e5f4fb' },
+    ],
+  },
+  {
+    title: 'MANAGEMENT',
+    items: [
+      { id: 'debts', label: 'Debts', icon: './assets/nav-debt.svg', iconBg: '#fff0ed' },
+      { id: 'prices', label: 'Prices', icon: './assets/nav-price.svg', iconBg: '#e3fff5' },
+      { id: 'expenses', label: 'Expenses', icon: './assets/nav-expense.svg', iconBg: '#e6f5fa' },
+      { id: 'suppliers', label: 'Suppliers', icon: './assets/nav-supplier.svg', iconBg: '#e6f5fa' },
+      { id: 'reports', label: 'Reports', icon: './assets/nav-reports.svg', iconBg: '#e6f5fa' },
+    ],
+  },
+  {
+    title: 'AI & POS',
+    items: [
+      { id: 'lab', label: 'AI Inference Lab', glyph: '✦', glyphColor: '#0284c7', iconBg: '#e5f4fb' },
+      { id: 'rules', label: 'Rules', glyph: '⇄', glyphColor: '#0f766e', iconBg: '#e3fff5' },
+    ],
+  },
+  {
+    title: 'ACCESS CONTROL',
+    items: [
+      { id: 'users', label: 'Users', icon: './assets/nav-users.svg', iconBg: '#e6f5fa' },
+      { id: 'roles', label: 'Roles', glyph: '♙', glyphColor: '#b297d9', iconBg: '#f1e9fc' },
+      { id: 'permissions', label: 'Permissions', glyph: '⚿', glyphColor: '#9333ea', iconBg: '#f5ecff' },
+      { id: 'modules', label: 'Modules', glyph: '▦', glyphColor: '#0369a1', iconBg: '#e6f5fa' },
+      { id: 'audit', label: 'Audit Logs', glyph: '≡', glyphColor: '#475569', iconBg: '#f1f5f9' },
+    ],
+  },
+]
+
+const ALL_NAV_ITEMS = NAV_GROUPS.flatMap((g) => g.items)
 
 export default function App() {
   const [session, setSession] = useState(() => getSession())
-  const [tab, setTab] = useState('lab')
-  const [products, setProducts] = useState([])
-  const [rules, setRules] = useState([])
+  const [activePage, setActivePage] = useState('dashboard')
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const [store, setStore] = useState(() => loadStore())
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [resetVersion, setResetVersion] = useState(0)
@@ -28,7 +75,7 @@ export default function App() {
     [session]
   )
 
-  const loadData = useCallback(async () => {
+  const refreshStore = useCallback(async () => {
     setLoading(true)
     setError('')
     try {
@@ -36,15 +83,14 @@ export default function App() {
         apiRequest('/Products'),
         apiRequest('/recommendation-rules'),
       ])
-      setProducts(productsData || [])
-      setRules(rulesData || [])
+      const latest = loadStore()
+      setStore({
+        ...latest,
+        products: productsData || [],
+        rules: rulesData || [],
+      })
     } catch (err) {
-      if (err.status === 401) {
-        clearSession()
-        setSession(null)
-      } else {
-        setError(err.message)
-      }
+      setError(err.message)
     } finally {
       setLoading(false)
     }
@@ -52,9 +98,9 @@ export default function App() {
 
   useEffect(() => {
     if (session) {
-      loadData()
+      refreshStore()
     }
-  }, [session, loadData])
+  }, [session, refreshStore])
 
   async function handleLogin(e) {
     e.preventDefault()
@@ -67,6 +113,7 @@ export default function App() {
       })
       saveSession(data)
       setSession(getSession())
+      setStore(loadStore())
     } catch (err) {
       setLoginError(err.message)
     } finally {
@@ -82,25 +129,33 @@ export default function App() {
     }
     clearSession()
     setSession(null)
-    setProducts([])
-    setRules([])
   }
 
   async function handleResetDemo() {
-    if (!window.confirm('Reset all products, rules, and accounting entries back to default demo data?')) {
-      return
-    }
-    resetDemoData()
+    if (!window.confirm('Reset all pages back to default seeded demo data?')) return
+    const seeded = resetDemoData()
+    setStore(seeded)
     setResetVersion((v) => v + 1)
-    await loadData()
+    await refreshStore()
+  }
+
+  function handleNavigate(pageId) {
+    setActivePage(pageId)
+    setMobileNavOpen(false)
   }
 
   if (!session) {
     return (
       <main className="login-page">
         <form className="login-card" onSubmit={handleLogin}>
-          <h1>NineCafe AI Recommendation</h1>
-          <p className="muted">Sign in to manage Products, Rules, and test Single-Level, Forward &amp; Backward Chaining.</p>
+          <div className="login-brand">
+            <img src="./assets/logo.svg" alt="Nine Café" className="login-logo" />
+            <div className="brand-subtitle">MANAGEMENT SYSTEM</div>
+          </div>
+          <h1>Sign In</h1>
+          <p className="muted">
+            Explore Dashboard, Debts, Prices, Expenses, Suppliers, Reports, AI Inference Lab &amp; Access Control.
+          </p>
           {loginError && <div className="alert alert-error">{loginError}</div>}
           <label>
             Username
@@ -114,61 +169,166 @@ export default function App() {
             {loggingIn ? 'Signing in...' : 'Sign In'}
           </button>
           <p className="muted-sm">
-            Static UI/UX demo (no backend, saved in browser): <code>admin</code> / <code>Abcd1234%</code>
+            Static UI/UX demo (saved in browser): <code>admin</code> / <code>Abcd1234%</code>
           </p>
         </form>
       </main>
     )
   }
 
+  const currentNav = ALL_NAV_ITEMS.find((item) => item.id === activePage) || ALL_NAV_ITEMS[0]
+  const unpaidDebtCount = (store.debts || []).filter((d) => d.status !== 'paid').length
+  const outOfStockCount = (store.products || []).filter((p) => Number(p.stock) <= 0).length
+  const alertCount = unpaidDebtCount + outOfStockCount
+
   return (
-    <div className="app">
-      <header className="topbar">
-        <div>
-          <h1>NineCafe Knowledge-Based Recommendation System</h1>
-          <p className="muted-sm">Single-Level POS · Forward Chaining · Backward Chaining · UI/UX Demo</p>
+    <div className="shell">
+      {mobileNavOpen && (
+        <div className="sidebar-overlay" onClick={() => setMobileNavOpen(false)} />
+      )}
+
+      <aside className={`sidebar ${mobileNavOpen ? 'open' : ''}`}>
+        <div className="sidebar-brand">
+          <img src="./assets/logo.svg" alt="Nine Café Coffee & Bakery" className="sidebar-logo" />
+          <div className="brand-subtitle">MANAGEMENT SYSTEM</div>
         </div>
-        <div className="topbar-right">
-          <span className="user-pill">
-            {session.user.fullName} ({session.user.role})
-          </span>
-          <button className="btn btn-sm" onClick={handleResetDemo}>
-            Reset Demo
-          </button>
-          <button className="btn btn-sm" onClick={loadData} disabled={loading}>
-            {loading ? 'Refreshing...' : 'Refresh'}
-          </button>
-          <button className="btn btn-sm" onClick={handleLogout}>Logout</button>
-        </div>
-      </header>
 
-      <nav className="nav-tabs">
-        <button className={tab === 'lab' ? 'tab active' : 'tab'} onClick={() => setTab('lab')}>
-          POS &amp; AI Inference Lab
-        </button>
-        <button className={tab === 'rules' ? 'tab active' : 'tab'} onClick={() => setTab('rules')}>
-          Rules ({rules.length})
-        </button>
-        <button className={tab === 'products' ? 'tab active' : 'tab'} onClick={() => setTab('products')}>
-          Products ({products.length})
-        </button>
-        <button className={tab === 'accounting' ? 'tab active' : 'tab'} onClick={() => setTab('accounting')}>
-          Accounting &amp; Report
-        </button>
-      </nav>
+        <nav className="sidebar-nav" aria-label="Primary Navigation">
+          {NAV_GROUPS.map((group) => (
+            <div className="nav-group" key={group.title}>
+              <div className="nav-group-title">{group.title}</div>
+              {group.items.map((item) => {
+                const isActive = activePage === item.id
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`nav-item ${isActive ? 'active' : ''}`}
+                    onClick={() => handleNavigate(item.id)}
+                  >
+                    <span
+                      className="nav-icon-box"
+                      style={{ background: isActive ? 'transparent' : item.iconBg }}
+                    >
+                      {item.icon ? (
+                        <img src={item.icon} alt="" className="nav-icon-img" />
+                      ) : (
+                        <span className="nav-icon-glyph" style={{ color: isActive ? '#0788ca' : item.glyphColor }}>
+                          {item.glyph}
+                        </span>
+                      )}
+                    </span>
+                    <span className="nav-item-label">{item.label}</span>
+                  </button>
+                )
+              })}
+            </div>
+          ))}
+        </nav>
+      </aside>
 
-      {error && <div className="alert alert-error">{error}</div>}
+      <div className="main-area">
+        <header className="shell-topbar no-print">
+          <div className="topbar-left">
+            <button
+              type="button"
+              className="btn-icon mobile-menu-btn"
+              aria-label="Open menu"
+              onClick={() => setMobileNavOpen(true)}
+            >
+              ☰
+            </button>
+            <span className="topbar-page-icon" style={{ background: currentNav.iconBg }}>
+              {currentNav.icon ? (
+                <img src={currentNav.icon} alt="" className="nav-icon-img" />
+              ) : (
+                <span className="nav-icon-glyph" style={{ color: currentNav.glyphColor }}>
+                  {currentNav.glyph}
+                </span>
+              )}
+            </span>
+            <div>
+              <h1 className="topbar-title">{currentNav.label}</h1>
+            </div>
+          </div>
 
-      <main className="content">
-        {tab === 'lab' && <InferenceLabTab products={products} />}
-        {tab === 'rules' && (
-          <RulesTab rules={rules} products={products} onRefresh={loadData} canWrite={canWrite} />
-        )}
-        {tab === 'products' && (
-          <ProductsTab products={products} onRefresh={loadData} canWrite={canWrite} />
-        )}
-        {tab === 'accounting' && <AccountingTab key={resetVersion} canWrite={canWrite} />}
-      </main>
+          <div className="topbar-right">
+            <span className="user-pill">
+              Hello, <strong>{session.user.fullName}</strong> ({session.user.role})
+            </span>
+            <button
+              type="button"
+              className="notif-pill"
+              title={`${unpaidDebtCount} unpaid/partial debts · ${outOfStockCount} out-of-stock products`}
+              onClick={() => handleNavigate(unpaidDebtCount > 0 ? 'debts' : 'prices')}
+            >
+              🔔 <span>{alertCount}</span>
+            </button>
+            <button type="button" className="btn btn-sm" onClick={handleResetDemo}>
+              Reset Demo
+            </button>
+            <button type="button" className="btn btn-sm" onClick={refreshStore} disabled={loading}>
+              {loading ? '...' : 'Refresh'}
+            </button>
+            <button type="button" className="btn btn-sm" onClick={handleLogout}>
+              Logout
+            </button>
+          </div>
+        </header>
+
+        <main className="main-content">
+          {error && <div className="alert alert-error">{error}</div>}
+
+          {activePage === 'dashboard' && (
+            <DashboardPage
+              dailySales={store.dailySales}
+              onStoreUpdate={setStore}
+              onNavigate={handleNavigate}
+            />
+          )}
+          {activePage === 'debts' && (
+            <DebtsPage debts={store.debts} onStoreUpdate={setStore} />
+          )}
+          {activePage === 'prices' && (
+            <ProductsTab products={store.products} onRefresh={refreshStore} canWrite={canWrite} />
+          )}
+          {activePage === 'expenses' && (
+            <ExpensesPage expenses={store.expenses} onStoreUpdate={setStore} />
+          )}
+          {activePage === 'suppliers' && (
+            <SuppliersPage suppliers={store.suppliers} onStoreUpdate={setStore} />
+          )}
+          {activePage === 'reports' && (
+            <AccountingTab key={resetVersion} canWrite={canWrite} />
+          )}
+          {activePage === 'lab' && <InferenceLabTab products={store.products} />}
+          {activePage === 'rules' && (
+            <RulesTab rules={store.rules} products={store.products} onRefresh={refreshStore} canWrite={canWrite} />
+          )}
+          {activePage === 'users' && (
+            <UsersPage users={store.users} roles={store.roles} onStoreUpdate={setStore} />
+          )}
+          {activePage === 'roles' && (
+            <RolesPage
+              roles={store.roles}
+              users={store.users}
+              onNavigate={handleNavigate}
+              onStoreUpdate={setStore}
+            />
+          )}
+          {activePage === 'permissions' && (
+            <PermissionsPage
+              roles={store.roles}
+              modules={store.modules}
+              onStoreUpdate={setStore}
+            />
+          )}
+          {activePage === 'modules' && (
+            <ModulesPage modules={store.modules} onStoreUpdate={setStore} />
+          )}
+          {activePage === 'audit' && <AuditLogsPage auditLogs={store.auditLogs} />}
+        </main>
+      </div>
     </div>
   )
 }

@@ -2,13 +2,21 @@ import {
   DEMO_USER,
   EXCHANGE_RATE,
   createSeedAccountingEntries,
+  createSeedAuditLogs,
+  createSeedDailySales,
+  createSeedDebts,
+  createSeedExpenses,
+  createSeedModules,
   createSeedProducts,
+  createSeedRoles,
   createSeedRules,
+  createSeedSuppliers,
+  createSeedUsers,
 } from './mockData.js'
 
 const TOKEN_KEY = 'ninecafe_ui_token'
 const USER_KEY = 'ninecafe_ui_user'
-const STORE_KEY = 'ninecafe_ui_store_v1'
+const STORE_KEY = 'ninecafe_ui_store_v2'
 
 function createHttpError(message, status = 400) {
   const err = new Error(message)
@@ -21,10 +29,18 @@ function createInitialStore() {
     products: createSeedProducts(),
     rules: createSeedRules(),
     accounting: createSeedAccountingEntries(),
+    dailySales: createSeedDailySales(),
+    debts: createSeedDebts(),
+    expenses: createSeedExpenses(),
+    suppliers: createSeedSuppliers(),
+    users: createSeedUsers(),
+    modules: createSeedModules(),
+    roles: createSeedRoles(),
+    auditLogs: createSeedAuditLogs(),
   }
 }
 
-function loadStore() {
+export function loadStore() {
   try {
     const raw = localStorage.getItem(STORE_KEY)
     if (!raw) {
@@ -33,18 +49,17 @@ function loadStore() {
       return seeded
     }
     const parsed = JSON.parse(raw)
-    if (!Array.isArray(parsed.products) || !Array.isArray(parsed.rules) || !Array.isArray(parsed.accounting)) {
-      const seeded = createInitialStore()
-      saveStore(seeded)
-      return seeded
+    const defaults = createInitialStore()
+    return {
+      ...defaults,
+      ...parsed,
     }
-    return parsed
   } catch {
     return createInitialStore()
   }
 }
 
-function saveStore(store) {
+export function saveStore(store) {
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify(store))
   } catch {
@@ -54,8 +69,55 @@ function saveStore(store) {
 
 export function resetDemoData() {
   const seeded = createInitialStore()
+  seeded.auditLogs.unshift({
+    id: nextId(seeded.auditLogs),
+    timestamp: new Date().toISOString(),
+    actor: getSession()?.user?.username || 'admin',
+    action: 'UPDATE',
+    module: 'System',
+    target: 'Demo Store',
+    detail: 'Reset all demo data back to initial seeded records.',
+  })
   saveStore(seeded)
   return seeded
+}
+
+export function recordAudit(action, module, target, detail) {
+  const store = loadStore()
+  const entry = {
+    id: nextId(store.auditLogs),
+    timestamp: new Date().toISOString(),
+    actor: getSession()?.user?.username || 'admin',
+    action: String(action || 'UPDATE').toUpperCase(),
+    module,
+    target,
+    detail,
+  }
+  store.auditLogs = [entry, ...store.auditLogs].slice(0, 120)
+  saveStore(store)
+  return entry
+}
+
+export function updateStoreSection(key, updater, auditInfo) {
+  const store = loadStore()
+  const nextValue = typeof updater === 'function' ? updater(store[key]) : updater
+  store[key] = nextValue
+  if (auditInfo) {
+    store.auditLogs = [
+      {
+        id: nextId(store.auditLogs),
+        timestamp: new Date().toISOString(),
+        actor: getSession()?.user?.username || 'admin',
+        action: String(auditInfo.action || 'UPDATE').toUpperCase(),
+        module: auditInfo.module,
+        target: auditInfo.target,
+        detail: auditInfo.detail,
+      },
+      ...store.auditLogs,
+    ].slice(0, 120)
+  }
+  saveStore(store)
+  return store
 }
 
 export function getSession() {
@@ -88,8 +150,8 @@ export function clearSession() {
   localStorage.removeItem(USER_KEY)
 }
 
-function nextId(items) {
-  return items.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1
+export function nextId(items) {
+  return (items || []).reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1
 }
 
 function normalizeSkus(skus) {
@@ -779,7 +841,6 @@ export async function apiRequest(path, options = {}) {
   const [pathname, queryString = ''] = path.split('?')
   const params = new URLSearchParams(queryString)
 
-  // Auth endpoints (client-side demo session)
   if (pathname === '/auth/login' && method === 'POST') {
     const username = String(body?.username || '').trim()
     const password = String(body?.password || '')
@@ -789,6 +850,7 @@ export async function apiRequest(path, options = {}) {
     if (username.toLowerCase() !== 'admin' || password !== 'Abcd1234%') {
       throw createHttpError('Invalid demo credentials. Use admin / Abcd1234%.', 401)
     }
+    recordAudit('AUTH', 'Users', username, 'Signed in to NineCafe Management System (UI Demo).')
     return {
       token: `demo-token-${Date.now()}`,
       ...DEMO_USER,
@@ -796,12 +858,13 @@ export async function apiRequest(path, options = {}) {
   }
 
   if (pathname === '/auth/logout' && method === 'POST') {
+    recordAudit('AUTH', 'Users', getSession()?.user?.username || 'admin', 'Signed out of session.')
     return null
   }
 
   const store = loadStore()
 
-  // Products CRUD
+  // Products / Prices CRUD
   if (pathname === '/Products' && method === 'GET') {
     return [...store.products].sort((a, b) => a.sku.localeCompare(b.sku))
   }
@@ -826,6 +889,7 @@ export async function apiRequest(path, options = {}) {
     }
     store.products.push(product)
     saveStore(store)
+    recordAudit('CREATE', 'Prices', product.sku, `Created product ${product.name} ($${product.price.toFixed(2)}).`)
     return product
   }
 
@@ -866,6 +930,7 @@ export async function apiRequest(path, options = {}) {
       }
       store.products[index] = updated
       saveStore(store)
+      recordAudit('UPDATE', 'Prices', updated.sku, `Updated product ${updated.name} (stock ${updated.stock}, ${updated.status}).`)
       return updated
     }
 
@@ -884,6 +949,7 @@ export async function apiRequest(path, options = {}) {
       }
       store.products.splice(index, 1)
       saveStore(store)
+      recordAudit('DELETE', 'Prices', current.sku, `Deleted product ${current.name}.`)
       return null
     }
   }
@@ -920,6 +986,7 @@ export async function apiRequest(path, options = {}) {
     }
     store.rules.push(rule)
     saveStore(store)
+    recordAudit('CREATE', 'Rules', rule.ruleCode, `Added rule ${triggerSku} → ${targetSku} (P${rule.priority}).`)
     return stripRuleInternal(enrichRule(rule, productMap))
   }
 
@@ -953,17 +1020,20 @@ export async function apiRequest(path, options = {}) {
       }
       store.rules[index] = updated
       saveStore(store)
+      recordAudit('UPDATE', 'Rules', updated.ruleCode, `Updated rule ${triggerSku} → ${targetSku} (${updated.status}).`)
       return stripRuleInternal(enrichRule(updated, productMap))
     }
 
     if (method === 'DELETE') {
+      const removed = store.rules[index]
       store.rules.splice(index, 1)
       saveStore(store)
+      recordAudit('DELETE', 'Rules', removed.ruleCode, `Deleted rule ${removed.ruleCode}.`)
       return null
     }
   }
 
-  // Recommendation Inference Engine (client-side)
+  // Recommendation Inference Engine
   if (pathname === '/recommendations/evaluate' && method === 'POST') {
     return evaluateSingleLevel(store, body)
   }
@@ -1012,6 +1082,7 @@ export async function apiRequest(path, options = {}) {
     }
     store.accounting.push(entry)
     saveStore(store)
+    recordAudit('CREATE', 'Reports', entry.referenceCode, `Added ${entry.entryType} $${entry.amountUsd.toFixed(2)} (${entry.category}).`)
     return entry
   }
 
@@ -1042,12 +1113,15 @@ export async function apiRequest(path, options = {}) {
       }
       store.accounting[index] = updated
       saveStore(store)
+      recordAudit('UPDATE', 'Reports', updated.referenceCode, `Updated ${updated.entryType} entry ($${updated.amountUsd.toFixed(2)}).`)
       return updated
     }
 
     if (method === 'DELETE') {
+      const removed = store.accounting[index]
       store.accounting.splice(index, 1)
       saveStore(store)
+      recordAudit('DELETE', 'Reports', removed.referenceCode, `Deleted accounting entry ${removed.referenceCode}.`)
       return null
     }
   }
