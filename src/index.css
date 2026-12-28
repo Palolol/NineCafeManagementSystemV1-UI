@@ -169,10 +169,15 @@ code {
 }
 
 .main-area {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
   display: flex;
   flex-direction: column;
+}
+
+.main-area-dashboard {
+  align-self: flex-start;
+  min-height: min(100dvh, 1035px);
 }
 
 .shell-topbar {

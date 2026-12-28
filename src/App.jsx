@@ -227,7 +227,7 @@ export default function App() {
         </nav>
       </aside>
 
-      <div className="main-area">
+      <div className={`main-area${activePage === 'dashboard' ? ' main-area-dashboard' : ''}`}>
         <header className="shell-topbar no-print">
           <div className="topbar-left">
             <button
