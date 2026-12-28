@@ -216,6 +216,11 @@ code {
   color: var(--text-strong);
 }
 
+.main-area-dashboard .topbar-title {
+  font-size: clamp(2rem, 6.35vw, 6rem);
+  line-height: 1.2;
+}
+
 .topbar-right {
   display: flex;
   align-items: center;
