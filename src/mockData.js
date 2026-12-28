@@ -273,3 +273,64 @@ export function createSeedAuditLogs() {
     { id: 6, timestamp: ts(680), actor: 'admin', action: 'DELETE', module: 'Prices', target: 'TEMP-01', detail: 'Removed discontinued seasonal drink placeholder.' },
   ]
 }
+
+export const POS_CATEGORIES = [
+  { id: 'Favorites', label: 'Favorites', icon: '★' },
+  { id: 'All', label: 'All Menu', icon: '☕' },
+  { id: 'Hot Coffee', label: 'Hot Coffee', icon: '♨' },
+  { id: 'Iced Coffee', label: 'Iced Coffee', icon: '🧊' },
+  { id: 'Tea & Matcha', label: 'Tea & Matcha', icon: '🍵' },
+  { id: 'Pastries & Bakery', label: 'Pastries & Bakery', icon: '🥐' },
+  { id: 'Sandwiches & Snacks', label: 'Sandwiches & Snacks', icon: '🥪' },
+  { id: 'Desserts', label: 'Desserts', icon: '🍰' },
+  { id: 'Blended / Frappes', label: 'Blended / Frappes', icon: '🥤' },
+]
+
+export function createSeedPosMenu() {
+  return [
+    { id: 1, sku: 'POS-01', name: 'Espresso', category: 'Hot Coffee', price: 2.5, badge: 'Hot', badgeTone: 'hot', image: './assets/pos/espresso.svg', stock: 50, favorite: true },
+    { id: 2, sku: 'POS-02', name: 'Americano', category: 'Hot Coffee', price: 3.25, badge: 'Hot', badgeTone: 'hot', image: './assets/pos/americano.svg', stock: 45, favorite: true },
+    { id: 3, sku: 'POS-03', name: 'Caffè Latte', category: 'Hot Coffee', price: 3.95, badge: 'Best Seller', badgeTone: 'gold', image: './assets/pos/caffe-latte.svg', stock: 40, favorite: true },
+    { id: 4, sku: 'POS-04', name: 'Cappuccino', category: 'Hot Coffee', price: 3.95, badge: 'Hot', badgeTone: 'hot', image: './assets/pos/cappuccino.svg', stock: 36, favorite: true },
+    { id: 5, sku: 'POS-05', name: 'Caramel Macchiato', category: 'Iced Coffee', price: 4.5, badge: 'Popular', badgeTone: 'gold', image: './assets/pos/caramel-macchiato.svg', stock: 28, favorite: true },
+    { id: 6, sku: 'POS-06', name: 'Flat White', category: 'Hot Coffee', price: 3.8, badge: 'Hot', badgeTone: 'hot', image: './assets/pos/flat-white.svg', stock: 30, favorite: false },
+    { id: 7, sku: 'POS-07', name: 'Cold Brew', category: 'Iced Coffee', price: 3.75, badge: 'Cold', badgeTone: 'cold', image: './assets/pos/cold-brew.svg', stock: 22, favorite: true },
+    { id: 8, sku: 'POS-08', name: 'Iced Matcha Latte', category: 'Tea & Matcha', price: 4.25, badge: 'Cold', badgeTone: 'cold', image: './assets/pos/iced-matcha.svg', stock: 24, favorite: true },
+    { id: 9, sku: 'POS-09', name: 'Mocha Frappé', category: 'Blended / Frappes', price: 4.95, badge: 'Cold', badgeTone: 'cold', image: './assets/pos/mocha-frappe.svg', stock: 18, favorite: false },
+    { id: 10, sku: 'POS-10', name: 'Iced Spanish Latte', category: 'Iced Coffee', price: 4.5, badge: 'Cold', badgeTone: 'cold', image: './assets/pos/spanish-latte.svg', stock: 26, favorite: true },
+    { id: 11, sku: 'POS-11', name: 'Butter Croissant', category: 'Pastries & Bakery', price: 3.2, badge: 'Bakery', badgeTone: 'bakery', image: './assets/pos/butter-croissant.svg', stock: 16, favorite: true },
+    { id: 12, sku: 'POS-12', name: 'Almond Croissant', category: 'Pastries & Bakery', price: 3.95, badge: 'Bakery', badgeTone: 'bakery', image: './assets/pos/almond-croissant.svg', stock: 3, favorite: true },
+    { id: 13, sku: 'POS-13', name: 'Blueberry Muffin', category: 'Pastries & Bakery', price: 3.5, badge: 'Bakery', badgeTone: 'bakery', image: './assets/pos/blueberry-muffin.svg', stock: 14, favorite: true },
+    { id: 14, sku: 'POS-14', name: 'Pain au Chocolat', category: 'Pastries & Bakery', price: 3.6, badge: 'Bakery', badgeTone: 'bakery', image: './assets/pos/pain-au-chocolat.svg', stock: 12, favorite: true },
+    { id: 15, sku: 'POS-15', name: 'Avocado Toast', category: 'Sandwiches & Snacks', price: 6.5, badge: 'Food', badgeTone: 'food', image: './assets/pos/avocado-toast.svg', stock: 9, favorite: true },
+    { id: 16, sku: 'POS-16', name: 'Cheesecake Slice', category: 'Desserts', price: 4.8, badge: 'Dessert', badgeTone: 'dessert', image: './assets/pos/cheesecake.svg', stock: 6, favorite: true },
+  ]
+}
+
+export function createSeedInventory() {
+  return [
+    { id: 1, sku: 'INV-001', name: 'Arabica Espresso Beans', category: 'Coffee Beans', unit: 'kg', quantity: 14, reorderLevel: 8, unitCostUsd: 11.6, supplier: 'Mondulkiri Roasters', lastRestocked: daysAgoIso(3) },
+    { id: 2, sku: 'INV-002', name: 'Fresh Full Cream Milk', category: 'Dairy & Milk', unit: 'L', quantity: 28, reorderLevel: 15, unitCostUsd: 2.15, supplier: 'Khmer Dairy Supply', lastRestocked: daysAgoIso(1) },
+    { id: 3, sku: 'INV-003', name: 'Barista Oat Milk', category: 'Dairy & Milk', unit: 'L', quantity: 4, reorderLevel: 10, unitCostUsd: 3.4, supplier: 'Khmer Dairy Supply', lastRestocked: daysAgoIso(7) },
+    { id: 4, sku: 'INV-004', name: 'Ceremonial Matcha Powder', category: 'Tea & Powder', unit: 'tin', quantity: 5, reorderLevel: 4, unitCostUsd: 18.0, supplier: 'Mondulkiri Roasters', lastRestocked: daysAgoIso(9) },
+    { id: 5, sku: 'INV-005', name: 'Caramel Drizzle Sauce', category: 'Syrups', unit: 'bottle', quantity: 3, reorderLevel: 5, unitCostUsd: 6.5, supplier: 'Khmer Dairy Supply', lastRestocked: daysAgoIso(12) },
+    { id: 6, sku: 'INV-006', name: '16oz Clear Cold Cups', category: 'Packaging', unit: 'pack', quantity: 12, reorderLevel: 6, unitCostUsd: 4.2, supplier: 'EcoCup Cambodia', lastRestocked: daysAgoIso(6) },
+    { id: 7, sku: 'INV-007', name: 'Hot Paper Cups & Lids', category: 'Packaging', unit: 'pack', quantity: 0, reorderLevel: 5, unitCostUsd: 3.9, supplier: 'EcoCup Cambodia', lastRestocked: daysAgoIso(18) },
+    { id: 8, sku: 'INV-008', name: 'Tube Ice Bags', category: 'Ice Supply', unit: 'bag', quantity: 18, reorderLevel: 8, unitCostUsd: 3.1, supplier: 'Phnom Penh Ice Co.', lastRestocked: todayIso() },
+    { id: 9, sku: 'INV-009', name: 'Almond Croissants', category: 'Bakery Stock', unit: 'pcs', quantity: 3, reorderLevel: 8, unitCostUsd: 1.45, supplier: 'SweetBite Bakery Wholesale', lastRestocked: todayIso() },
+    { id: 10, sku: 'INV-010', name: 'Butter Croissants', category: 'Bakery Stock', unit: 'pcs', quantity: 16, reorderLevel: 8, unitCostUsd: 1.1, supplier: 'SweetBite Bakery Wholesale', lastRestocked: todayIso() },
+    { id: 11, sku: 'INV-011', name: 'Blueberry Muffins', category: 'Bakery Stock', unit: 'pcs', quantity: 14, reorderLevel: 6, unitCostUsd: 1.25, supplier: 'SweetBite Bakery Wholesale', lastRestocked: daysAgoIso(1) },
+    { id: 12, sku: 'INV-012', name: 'Ripe Avocados', category: 'Kitchen Fresh', unit: 'kg', quantity: 2, reorderLevel: 5, unitCostUsd: 4.8, supplier: 'Phnom Penh Market', lastRestocked: daysAgoIso(2) },
+  ]
+}
+
+export function createSeedPosMeta() {
+  return {
+    nextOrderNumber: 3041,
+    shiftSalesUsd: 1428.5,
+    todayOrders: 82,
+    drawerCashUsd: 380.0,
+    heldOrders: [],
+    recentOrders: [],
+  }
+}

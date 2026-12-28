@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f6ecdf"/>
+      <stop offset="100%" stop-color="#d9c0a5"/>
+    </linearGradient>
+    <linearGradient id="tbl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7f5838"/>
+      <stop offset="100%" stop-color="#4e3522"/>
+    </linearGradient>
+    <radialGradient id="sh" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(30,18,10,0.42)"/>
+      <stop offset="100%" stop-color="rgba(30,18,10,0)"/>
+    </radialGradient>
+  </defs>
+  <rect width="120" height="120" fill="url(#bg)"/>
+  <rect y="82" width="120" height="38" fill="url(#tbl)"/>
+  <ellipse cx="60" cy="92" rx="38" ry="9" fill="url(#sh)"/>
+  <ellipse cx="60" cy="86" rx="46" ry="12" fill="#a67247"/><ellipse cx="60" cy="83" rx="44" ry="10" fill="#c99364"/>
+      <path d="M36 58 L84 58 L77 86 L43 86 Z" fill="#d9c6b0"/>
+      <path d="M32 58 C30 36 44 26 60 26 C76 26 90 36 88 58 Z" fill="#c98e4c"/>
+      <path d="M35 55 C35 38 47 30 60 30 C73 30 85 38 85 55 Z" fill="#dda460"/>
+      <circle cx="48" cy="43" r="4.5" fill="#3a3363"/><circle cx="62" cy="36" r="5" fill="#2f2a57"/>
+      <circle cx="72" cy="47" r="4.5" fill="#3a3363"/><circle cx="57" cy="51" r="4" fill="#2f2a57"/>
+      <circle cx="44" cy="53" r="3.5" fill="#463f73"/>
+    
+</svg>

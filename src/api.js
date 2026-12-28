@@ -6,7 +6,10 @@ import {
   createSeedDailySales,
   createSeedDebts,
   createSeedExpenses,
+  createSeedInventory,
   createSeedModules,
+  createSeedPosMenu,
+  createSeedPosMeta,
   createSeedProducts,
   createSeedRoles,
   createSeedRules,
@@ -16,7 +19,7 @@ import {
 
 const TOKEN_KEY = 'ninecafe_ui_token'
 const USER_KEY = 'ninecafe_ui_user'
-const STORE_KEY = 'ninecafe_ui_store_v2'
+const STORE_KEY = 'ninecafe_ui_store_v3'
 
 function createHttpError(message, status = 400) {
   const err = new Error(message)
@@ -37,6 +40,9 @@ function createInitialStore() {
     modules: createSeedModules(),
     roles: createSeedRoles(),
     auditLogs: createSeedAuditLogs(),
+    posMenu: createSeedPosMenu(),
+    inventory: createSeedInventory(),
+    posMeta: createSeedPosMeta(),
   }
 }
 

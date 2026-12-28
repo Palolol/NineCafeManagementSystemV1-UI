@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { apiRequest, clearSession, getSession, loadStore, resetDemoData, saveSession } from './api.js'
 import AccountingTab from './components/AccountingTab.jsx'
 import AuditLogsPage from './components/AuditLogsPage.jsx'
+import CashierPage from './components/CashierPage.jsx'
 import DashboardPage from './components/DashboardPage.jsx'
 import DebtsPage from './components/DebtsPage.jsx'
 import ExpensesPage from './components/ExpensesPage.jsx'
@@ -11,6 +12,7 @@ import PermissionsPage from './components/PermissionsPage.jsx'
 import ProductsTab from './components/ProductsTab.jsx'
 import RolesPage from './components/RolesPage.jsx'
 import RulesTab from './components/RulesTab.jsx'
+import StockInventoryPage from './components/StockInventoryPage.jsx'
 import SuppliersPage from './components/SuppliersPage.jsx'
 import UsersPage from './components/UsersPage.jsx'
 
@@ -19,11 +21,13 @@ const NAV_GROUPS = [
     title: 'DASHBOARD',
     items: [
       { id: 'dashboard', label: 'Dashboard', icon: './assets/nav-dashboard.svg', iconBg: '#e5f4fb' },
+      { id: 'cashier', label: 'Cashier (POS)', glyph: '☕', glyphColor: '#b45309', iconBg: '#fef3c7' },
     ],
   },
   {
     title: 'MANAGEMENT',
     items: [
+      { id: 'inventory', label: 'Stock & Inventory', glyph: '📦', glyphColor: '#0f766e', iconBg: '#e3fff5' },
       { id: 'debts', label: 'Debts', icon: './assets/nav-debt.svg', iconBg: '#fff0ed' },
       { id: 'prices', label: 'Prices', icon: './assets/nav-price.svg', iconBg: '#e3fff5' },
       { id: 'expenses', label: 'Expenses', icon: './assets/nav-expense.svg', iconBg: '#e6f5fa' },
@@ -277,7 +281,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="main-content">
+        <main className={`main-content${activePage === 'cashier' ? ' main-content-pos' : ''}`}>
           {error && <div className="alert alert-error">{error}</div>}
 
           {activePage === 'dashboard' && (
@@ -285,6 +289,22 @@ export default function App() {
               dailySales={store.dailySales}
               onStoreUpdate={setStore}
               onNavigate={handleNavigate}
+            />
+          )}
+          {activePage === 'cashier' && (
+            <CashierPage
+              posMenu={store.posMenu}
+              posMeta={store.posMeta}
+              currentUser={session.user}
+              onStoreUpdate={setStore}
+              onNavigate={handleNavigate}
+            />
+          )}
+          {activePage === 'inventory' && (
+            <StockInventoryPage
+              inventory={store.inventory}
+              suppliers={store.suppliers}
+              onStoreUpdate={setStore}
             />
           )}
           {activePage === 'debts' && (
