@@ -62,7 +62,7 @@ export default function App() {
   const [resetVersion, setResetVersion] = useState(0)
 
   const [username, setUsername] = useState('admin')
-  const [password, setPassword] = useState('Abcd1234%')
+  const [password, setPassword] = useState('')
   const [loginError, setLoginError] = useState('')
   const [loggingIn, setLoggingIn] = useState(false)
 
@@ -149,27 +149,28 @@ export default function App() {
       <main className="login-page">
         <form className="login-card" onSubmit={handleLogin}>
           <div className="login-brand">
-            <img src="./assets/logo.svg" alt="Nine Café" className="login-logo" />
+            <div className="login-logo">
+              <img src="./assets/4047d9ba3de15912.svg" alt="Nine Café" />
+            </div>
             <div className="brand-subtitle">MANAGEMENT SYSTEM</div>
           </div>
           <h1>Sign In</h1>
-          <p className="muted">
-            Explore Dashboard, Debts, Prices, Expenses, Suppliers, Reports, AI Inference Lab &amp; Access Control.
-          </p>
-          {loginError && <div className="alert alert-error">{loginError}</div>}
+          <p className="login-copy">:P</p>
+          {loginError && <div className="alert alert-error" role="alert">{loginError}</div>}
           <label>
             Username
-            <input required value={username} onChange={(e) => setUsername(e.target.value)} />
+            <input name="username" autoComplete="username" required value={username} onChange={(e) => setUsername(e.target.value)} />
           </label>
           <label>
             Password
-            <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+            <input name="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
           </label>
           <button type="submit" className="btn btn-primary" disabled={loggingIn}>
             {loggingIn ? 'Signing in...' : 'Sign In'}
           </button>
-          <p className="muted-sm">
-            Static UI/UX demo (saved in browser): <code>admin</code> / <code>Abcd1234%</code>
+          <p className="login-copy">
+            <span className="login-demo-caption">Static UI/UX demo (saved in browser):</span>
+            <code>admin</code> / <code>Abcd1234%</code>
           </p>
         </form>
       </main>
