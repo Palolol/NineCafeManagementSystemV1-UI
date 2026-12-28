@@ -158,7 +158,7 @@ export default function App() {
             </div>
             <div className="brand-subtitle">MANAGEMENT SYSTEM</div>
           </div>
-          <p className="login-copy">Bro Voreak Bek Sloy</p>
+          <p className="login-copy login-intro">Sign in, to use the system</p>
           <h1>Sign In</h1>
           {loginError && <div className="alert alert-error" role="alert">{loginError}</div>}
           <label>

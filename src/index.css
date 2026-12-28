@@ -1109,6 +1109,10 @@ th {
   color: var(--muted);
 }
 
+.login-intro {
+  text-align: center;
+}
+
 .login-demo-caption {
   display: block;
 }
